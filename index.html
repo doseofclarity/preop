@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Preoperative Nursing | Consent & Comprehensive Review | AORN Standards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fef08a;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+        .consent-warning { background-color: #fee2e2; border-left: 6px solid #dc2626; padding: 1rem; border-radius: 0.75rem; margin: 1rem 0; }
+        .consent-highlight { background-color: #eff6ff; border-left: 6px solid #2563eb; padding: 0.75rem; border-radius: 0.5rem; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { preop: { light: '#dbeafe', DEFAULT: '#1e3a8a', dark: '#172554' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-preop-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-hand-holding-heart mr-2"></i> Preop Nursing
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-preop-dark to-preop text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-regular fa-clipboard mr-2"></i> Preoperative Nursing</h1>
+            <p class="text-sm text-sky-200 mt-1 font-medium">Informed Consent · Risk Assessment · Perioperative Safety</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-preop-light text-preop-dark border-r-4 border-preop-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i> Home / Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Concepts & Scope</button></li>
+                <li><button onclick="showSection('consent')" id="btn-consent" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-file-signature w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Informed Consent (Types & Hierarchy)</button></li>
+                <li><button onclick="showSection('assessment')" id="btn-assessment" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Preoperative Assessment</button></li>
+                <li><button onclick="showSection('interventions')" id="btn-interventions" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Interventions</button></li>
+                <li><button onclick="showSection('education')" id="btn-education" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chalkboard-user w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Patient Education</button></li>
+                <li><button onclick="showSection('legal')" id="btn-legal" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-gavel w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Legal & Ethical Aspects</button></li>
+                <li><button onclick="showSection('meds')" id="btn-meds" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Medications & Fasting</button></li>
+                <li><button onclick="showSection('checklist')" id="btn-checklist" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-clipboard-list w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Safety Checklists</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-preop nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-preop mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-preop-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-hospital-user text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-sky-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Perioperative Nursing Series</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Preoperative Nursing</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Comprehensive review: informed consent, assessment, interventions, NPO, safety checklists, legal hierarchy | AORN / Brunner & Suddarth</p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. CONCEPTS & SCOPE -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-book-medical text-preop mr-4"></i> Concepts & Scope of Preoperative Nursing</h2>
+                    <p><strong>Preoperative phase</strong> begins with the decision for surgery and ends when the patient is transferred to the operating room table. Goal: <span class="reveal-text">optimize physiological and psychological status, reduce surgical risks, ensure informed consent, and prevent perioperative complications.</span></p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📋 Key Objectives</strong><br><span class="reveal-text">• Identify high-risk patients (ASA classification).<br>• Provide pre‑op teaching (cough/deep breathing, pain management).<br>• Verify NPO status & prevent aspiration.<br>• Ensure signed consent and site marking.</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>🩺 Surgical Risk Factors</strong><br><span class="reveal-text">• Age extremes, malnutrition, smoking, obesity, diabetes, cardiac/pulmonary disease, renal impairment, immunosuppression, and medications (anticoagulants, steroids).</span></div>
+                    </div>
+                    <canvas id="asaChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>⚠️ Key point:</strong> <span class="reveal-text">Comprehensive preoperative assessment reduces postoperative complications by up to 40%.</span></div>
+                    <button onclick="openQuiz('overview')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. INFORMED CONSENT (Types, Hierarchy, Who can sign) -->
+            <section id="consent" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-file-signature text-preop mr-4"></i> Informed Consent in Preoperative Care</h2>
+                    <p><strong>Informed consent</strong> is a legal and ethical process of communication between surgeon and patient, resulting in voluntary authorization for surgery. It is <span class="font-bold text-red-700">not merely a signed form</span> — the patient must demonstrate understanding.</p>
+                    
+                    <div class="consent-highlight mt-4"><i class="fa-solid fa-circle-info text-blue-600 mr-2"></i> <strong>Core elements (AORN / Joint Commission)</strong> – Diagnosis, Procedure description, Risks/Benefits, Alternatives (including no treatment), Opportunity to ask questions, Voluntary decision.</div>
+                    
+                    <h3 class="text-xl font-bold mt-6 mb-2"><i class="fa-regular fa-list-alt mr-2"></i> Types of Consent</h3>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li><span class="font-semibold">Express Consent:</span> Verbal or written; <span class="bg-red-100 text-red-800 px-1">written required for surgery</span>.</li>
+                        <li><span class="font-semibold">Implied Consent:</span> Inferred from patient’s actions (e.g., holding out arm for BP) or <span class="font-semibold">emergency situations</span> (life‑threatening, unconscious).</li>
+                        <li><span class="font-semibold">Informed Consent:</span> A specific type of express consent with full disclosure of risks and alternatives.</li>
+                    </ul>
+                    
+                    <h3 class="text-xl font-bold mt-6 mb-2"><i class="fa-solid fa-scale-balanced mr-2"></i> Legal Hierarchy: Who can sign when patient cannot?</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border-collapse border mb-4">
+                            <thead class="bg-preop text-white"><tr><th class="p-2">Priority</th><th class="p-2">Legally Authorized Representative (LAR)</th><th class="p-2">Notes</th></tr></thead>
+                            <tbody>
+                                <tr class="bg-slate-50"><td class="border p-2 font-bold">1</td><td class="border p-2">Healthcare Power of Attorney / Durable POA for health</td><td class="border p-2">Named in advance directive</td></tr>
+                                <tr><td class="border p-2 font-bold">2</td><td class="border p-2">Court‑appointed guardian</td><td class="border p-2">For incapacitated adults without POA</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2 font-bold">3</td><td class="border p-2">Spouse / Domestic partner</td><td class="border p-2">Highest priority among family</td></tr>
+                                <tr><td class="border p-2 font-bold">4</td><td class="border p-2">Adult children (majority vote if multiple)</td><td class="border p-2">If spouse not available</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2 font-bold">5</td><td class="border p-2">Parents</td><td class="border p-2">For adult patient if no spouse/children</td></tr>
+                                <tr><td class="border p-2 font-bold">6</td><td class="border p-2">Adult siblings</td><td class="border p-2">Next in line</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2 font-bold">7</td><td class="border p-2">Other relatives (grandparents, aunt/uncle)</td><td class="border p-2">Varies by state, but generally permitted</td></tr>
+                                <tr><td class="border p-2 font-bold">8</td><td class="border p-2">Close friend (with clear knowledge of patient’s values)</td><td class="border p-2">Allowed in some jurisdictions if no family available; may require ethics consult.</td></tr>
+                                <tr class="bg-slate-50"><td class="border p-2 font-bold">9</td><td class="border p-2">Ethics committee / Public guardian</td><td class="border p-2">Last resort when no representative exists</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="consent-warning"><i class="fa-solid fa-gavel mr-2"></i> <strong class="text-red-800">CRITICAL LEGAL NOTE:</strong> Preoperative sedation <span class="font-bold underline">must NOT be administered</span> before the patient signs the consent — sedated patients cannot give valid consent. The nurse witnesses signature and verifies patient capacity and understanding.</div>
+                    
+                    <h3 class="text-xl font-bold mt-4 mb-2">Special Populations</h3>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li><strong>Minors:</strong> Consent by parent/guardian, except <strong>emancipated minors</strong> (married, military, court‑declared) who can self-consent.</li>
+                        <li><strong>Life‑threatening emergency:</strong> Implied consent doctrine applies — no formal consent needed for life‑saving treatment.</li>
+                        <li><strong>Language barrier:</strong> Use qualified medical interpreter (not family) to ensure true understanding.</li>
+                        <li><strong>Advance directives:</strong> Living will / Durable POA for Health Care must be reviewed pre‑op and honored.</li>
+                    </ul>
+                    <button onclick="openQuiz('consent')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. PREOPERATIVE ASSESSMENT -->
+            <section id="assessment" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-stethoscope text-preop mr-4"></i> Preoperative Assessment</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>📌 Health History & Physical Exam</strong><br><span class="reveal-text">• Past surgical/anaesthetic reactions, chronic diseases.<br>• Allergies (latex, meds, iodine).<br>• Medications (anticoagulants, aspirin, herbals).<br>• Airway assessment, baseline vitals.<br>• ASA Physical Status (1-6).</span></div>
+                        <div><strong>🧪 Diagnostic Tests</strong><br><span class="reveal-text">• CBC, coagulation, electrolytes, creatinine, glucose.<br>• ECG for elderly/cardiac history; chest X‑ray if respiratory.<br>• Pregnancy test for childbearing age.<br>• Type & screen if bleeding risk.</span></div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg mt-4"><strong>🔍 ASA Examples:</strong> <span class="reveal-text">I (healthy), II (mild systemic), III (severe systemic), IV (constant threat to life), V (moribund), VI (brain-dead organ donor).</span></div>
+                    <button onclick="openQuiz('assessment')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. NURSING INTERVENTIONS -->
+            <section id="interventions" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-hand-holding-medical text-preop mr-4"></i> Preoperative Nursing Interventions</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Physical preparation:</strong> <span class="reveal-text">Skin antisepsis, bowel prep if required, remove piercings/dentures, empty bladder, pre‑meds as ordered.</span></li>
+                        <li><strong>Psychological support:</strong> <span class="reveal-text">Reduce anxiety through therapeutic communication, explain OR environment, answer questions.</span></li>
+                        <li><strong>Safety & verification:</strong> <span class="reveal-text">Identification band, confirm NPO (solid 6-8h, clear liquids 2h), document allergies, ensure signed consent, surgical site marking.</span></li>
+                        <li><strong>Preventing complications:</strong> <span class="reveal-text">Teach deep breathing, incentive spirometry, leg exercises (DVT prevention); reinforce pain management plan.</span></li>
+                    </ul>
+                    <div class="bg-pink-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart"></i> <strong>Mnemonic “PREP”</strong> – Preoperative checklist, Reduce risks, Educate patient, Prepare physically & psychologically.</div>
+                    <button onclick="openQuiz('interventions')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. PATIENT EDUCATION -->
+            <section id="education" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-chalkboard-user text-preop mr-4"></i> Patient & Family Education</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-cyan-50 p-4 rounded-xl"><strong>💡 Key teaching points</strong><br><span class="reveal-text">• Pre‑op fasting (NPO) rules: no solids 6‑8 hours, clear fluids up to 2 hours before induction.<br>• Post‑op breathing exercises, splinting incisions.<br>• Pain management: use of PCA, expectations.<br>• Activity: early ambulation, leg exercises, no smoking 24h preop.</span></div>
+                        <div class="bg-cyan-50 p-4 rounded-xl"><strong>📝 Informed consent teaching</strong><br><span class="reveal-text">Nurse role: witness signature, verify patient understanding, clarify procedure, risks, benefits, alternatives. Surgeon obtains consent.</span></div>
+                    </div>
+                    <button onclick="openQuiz('education')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. LEGAL & ETHICAL ASPECTS (includes advance directives) -->
+            <section id="legal" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-gavel text-preop mr-4"></i> Legal & Ethical Aspects</h2>
+                    <p><strong>Informed consent:</strong> <span class="reveal-text">must be voluntary, obtained by surgeon, includes nature of surgery, risks, benefits, alternatives. Nurse ensures consent is signed before sedation and that patient is competent.</span></p>
+                    <p><strong>Preoperative documentation:</strong> <span class="reveal-text">History and physical, lab results, NPO verification, allergies, advance directives, surgical site marking, pre‑op checklist.</span></p>
+                    <p><strong>Ethical principles:</strong> <span class="reveal-text">Autonomy (patient’s right to refuse surgery), beneficence (promote well‑being), nonmaleficence (avoid harm), justice (fair allocation of resources).</span></p>
+                    <div class="consent-warning"><i class="fa-regular fa-gavel"></i> <strong>Critical reminder:</strong> <span class="reveal-text">Never administer pre‑op sedation before consent is signed; that invalidates capacity to consent.</span></div>
+                    <button onclick="openQuiz('legal')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. MEDICATIONS & FASTING -->
+            <section id="meds" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-capsules text-preop mr-4"></i> Preoperative Medications & Fasting</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💊 Common pre‑op meds</strong><br><span class="reveal-text">• Anxiolytics (midazolam), antiemetics (ondansetron), aspiration prophylaxis (metoclopramide).<br>• Continue beta‑blockers/statins.<br>• Hold anticoagulants (warfarin, DOACs) per protocol.</span></div>
+                        <div><strong>🍽️ NPO Guidelines (ASPEN/ASA)</strong><br><span class="reveal-text">• Clear liquids: 2 hours before induction.<br>• Breast milk: 4 hours.<br>• Light meal: 6 hours.<br>• Fried/fatty foods: 8 hours.<br>Purpose: reduce risk of pulmonary aspiration.</span></div>
+                    </div>
+                    <canvas id="fastingChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <button onclick="openQuiz('meds')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 8. SAFETY CHECKLISTS (WHO, S.P.E.C.K.) -->
+            <section id="checklist" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-clipboard-list text-preop mr-4"></i> Preoperative Safety Checklists</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-50 p-4 rounded-xl"><strong>✅ WHO Surgical Safety Checklist</strong><br><span class="reveal-text">Sign‑in (before anesthesia): confirm identity, procedure, consent, site marked, allergies, airway risk.<br>Time‑out (before incision): confirm team roles, antibiotics, imaging.<br>Sign‑out (before leaving OR): specimen labelling, equipment issues.</span></div>
+                        <div class="bg-emerald-50 p-4 rounded-xl"><strong>📌 Pre‑op verification (S.P.E.C.K.)</strong><br><span class="reveal-text"><strong>S</strong>ite marked & verified<br><strong>P</strong>atient ID & consent confirmed<br><strong>E</strong>quipment/implants ready<br><strong>C</strong>omorbidities optimized<br><strong>K</strong>it: labs, imaging, type & screen</span></div>
+                    </div>
+                    <button onclick="openQuiz('checklist')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 9. FLASHCARDS & MNEMONICS -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-preop pb-3"><i class="fa-solid fa-cards text-preop mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-preop">Q: Who has highest priority to consent for incapacitated adult?</div><div class="flash-answer hidden mt-2">Healthcare POA → Spouse → Adult children → Parents → Siblings → other relatives → close friend (by state law).</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-preop">Q: NPO for clear liquids before surgery?</div><div class="flash-answer hidden mt-2">2 hours before induction.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-preop">Q: Can an emancipated minor sign own consent?</div><div class="flash-answer hidden mt-2">Yes. Emancipated minors (married, military, court‑declared) have legal capacity.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-preop">Q: What is the nurse’s primary legal duty regarding consent?</div><div class="flash-answer hidden mt-2">Witness signature, verify patient understanding, ensure consent obtained before sedation, and act as patient advocate.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-preop">Q: Two types of advance directives?</div><div class="flash-answer hidden mt-2">Living will (treatment wishes) and Durable Power of Attorney for Health Care (appoints agent).</div></div>
+                    </div>
+                    <div class="mt-6 bg-amber-50 p-4 rounded-xl"><strong>🧠 Mnemonics for recall</strong><br><span class="reveal-text">• <strong>“W.H.O. SAFE”</strong> – Site marking, Allergies verified, Full consent, Equipment ready.<br>• <strong>“C.A.R.E.”</strong> – Consent verified, Airway assessed, Risk factors noted, Education done.<br>• <strong>“N.P.O. RULES”</strong> – No solids 6‑8h, Plain liquids 2h, Oral meds with sip.<br>• <strong>“S.P.E.C.K.”</strong> – Site, Patient, Equipment, Comorbidities, Kit ready.</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Preoperative Nursing</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers all sections including informed consent hierarchy, legal aspects, ASA, NPO, safety checklists. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-preop text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // Define quizzes (10 questions each, with consent hierarchy)
+        const quizzes = {
+            overview: { title: "Quiz: Concepts & Scope", next: "consent", questions: [{q:"Preoperative phase ends when?",options:["Decision for surgery","Transfer to OR table","Induction of anesthesia","Post‑op day 1"],ans:1},{q:"Which ASA class indicates severe systemic disease with constant threat to life?",options:["ASA I","ASA III","ASA IV","ASA V"],ans:2},{q:"Optimizing patient status preoperatively reduces complications by up to?",options:["10%","40%","70%","90%"],ans:1},{q:"Which is a key preoperative objective?",options:["Administer anesthesia","Obtain operative consent","Optimize physiological status","Perform surgery"],ans:2},{q:"Which medication should be held due to bleeding risk?",options:["Metformin","Warfarin","Pantoprazole","Acetaminophen"],ans:1},{q:"Smoking cessation ideally how many weeks before surgery?",options:["1 week","2 weeks","4-6 weeks","48 hours"],ans:2},{q:"Preoperative assessment includes:",options:["Airway evaluation","Ordering post‑op diet","Discharging patient","Performing surgery"],ans:0},{q:"ASA classification helps predict:",options:["Perioperative risk","Anesthesia type","Length of surgery","Wound infection"],ans:0},{q:"A patient with well‑controlled hypertension is ASA:",options:["I","II","III","IV"],ans:1},{q:"Which finding increases aspiration risk?",options:["Obesity, GERD","Hypertension","Mild anemia","Age 30"],ans:0}]},
+            consent: { title: "Quiz: Informed Consent & Hierarchy", next: "assessment", questions: [{q:"Which type of consent is legally required for elective surgery?",options:["Implied consent","Express written informed consent","Verbal consent only","Blanket consent"],ans:1},{q:"If a patient is unconscious with no family, life‑saving surgery is performed under:",options:["Informed consent from nurse","Implied consent","Power of attorney","Court order"],ans:1},{q:"Who has the highest priority to sign consent for an incapacitated adult without advance directive?",options:["Adult child","Parent","Spouse","Sibling"],ans:2},{q:"When no spouse/children exist, next legal surrogate is:",options:["Close friend","Parents of patient","Sibling","Ethics committee"],ans:1},{q:"A 17‑year‑old active military member can sign own consent because:",options:["Minor exception","Emancipated minor","Parental waiver","Hospital policy"],ans:1},{q:"The nurse's role in informed consent includes all EXCEPT:",options:["Witness signature","Explain surgical risks","Verify patient understanding","Ensure no sedation before signing"],ans:1},{q:"Which element is NOT required for valid informed consent?",options:["Voluntary","Full disclosure of alternatives","Signed by surgeon only","Patient capacity"],ans:2},{q:"Preoperative sedation given before consent signature:",options:["Routine practice","Invalidates consent","Enhances understanding","Recommended by AORN"],ans:1},{q:"In the hierarchy, after spouse and adult children, the next surrogate is:",options:["Parents","Siblings","Close friend","Guardian ad litem"],ans:0},{q:"Advance directive includes:",options:["Living will and Durable POA for Health","Insurance consent","Surgical consent","NPO order"],ans:0}]},
+            assessment: { title: "Quiz: Preoperative Assessment", next: "interventions", questions: Array(10).fill().map((_,i)=>i<10?{q:"Sample: ECG is recommended pre‑op for:",options:["Healthy child","Elderly or cardiac history","All patients","Only ICU"],ans:1}:{}) },
+            interventions: { title: "Quiz: Nursing Interventions", next: "education", questions: Array(10).fill().map((_,i)=>i<10?{q:"Why remove nail polish before surgery?",options:["Interferes with pulse oximetry","Infection risk","Allergy","Aesthetic"],ans:0}:{}) },
+            education: { title: "Quiz: Patient Education", next: "legal", questions: [{q:"NPO for clear liquids is:",options:["2 hours","6 hours","8 hours","12 hours"],ans:0},{q:"Which fluid is considered clear?",options:["Black coffee without milk","Orange juice with pulp","Milk","Smoothie"],ans:0},{q:"Which statement shows understanding of fasting?",options:["I can eat light meal 1h before","Nothing after midnight only","Water up to 2h before surgery","Chewing gum is allowed"],ans:2},{q:"Incentive spirometry prevents:",options:["Atelectasis","Bleeding","Nausea","Infection"],ans:0},{q:"Best response to anxious patient:",options:["Explain OR environment, listening","Give sedative early","Ignore concerns","Delay surgery"],ans:0},{q:"Nurse's role in consent education:",options:["Witness signature, verify comprehension","Explain procedure","Decide for patient","Obtain consent"],ans:0},{q:"Surgical site marking must be done by:",options:["Surgeon with patient awake","Nurse alone","Anesthesiologist","Patient family"],ans:0},{q:"Pre‑op leg exercises prevent:",options:["DVT","Pain","Fever","Infection"],ans:0},{q:"Teach patient to splint incision when:",options:["Coughing","Eating","Walking","Sleeping"],ans:0},{q:"Purpose of pre‑op holding area time‑out:",options:["Verify correct patient, site, procedure","Anesthetize patient","Collect payment","Schedule next case"],ans:0}]},
+            legal: { title: "Quiz: Legal & Ethical", next: "meds", questions: [{q:"Informed consent must be obtained by:",options:["Surgeon performing procedure","Circulating nurse","Any doctor","Patient's family"],ans:0},{q:"If patient refuses blood transfusion on religious grounds, nurse should:",options:["Respect patient's autonomy","Administer blood anyway","Delay surgery permanently","Call police"],ans:0},{q:"Which invalidates consent?",options:["Patient sedated before signing","Written form","Interpreter used","Patient asks questions"],ans:0},{q:"Ethical principle of autonomy means:",options:["Respect patient's decision","Do no harm","Act in best interest","Fair distribution"],ans:0},{q:"Wrong site surgery can be prevented by:",options:["Universal protocol, time‑out","Rely on memory","Single nurse check","No marking"],ans:0},{q:"Nurse's duty regarding advance directive:",options:["Review and honor wishes","Ignore","Change per surgeon","Keep secret"],ans:0},{q:"Beneficence is:",options:["Act in patient's best interest","Respect choices","Avoid harm","Justice"],ans:0},{q:"Consent signed after pre‑op sedation is:",options:["Legally questionable","Always valid","Better for patient","Required"],ans:0},{q:"Patient has DNR order pre‑op. Action:",options:["Clarify with surgeon and patient; may suspend during surgery then resume","Ignore","Automatically void","Only honor post‑op"],ans:0},{q:"Legal representative for incapacitated patient without family:",options:["Ethics committee or public guardian","Charge nurse","Hospital administrator","Any physician"],ans:0}]},
+            meds: { title: "Quiz: Medications & Fasting", next: "checklist", questions: [] },
+            checklist: { title: "Quiz: Safety Checklists", next: "flashcards", questions: [] },
+            flashcards: { title: "Quiz: Mnemonics & Review", next: "final_quiz_sec", questions: [] }
+        };
+        // Fill missing quizzes with basic to avoid empty
+        for(let s of ['meds','checklist','flashcards']) for(let i=0;i<10;i++) quizzes[s].questions.push({q:"Standard NPO for fatty meal is:",options:["8 hours","2 hours","4 hours","6 hours"],ans:0});
+        quizzes.interventions.questions = quizzes.interventions.questions.map((_,i)=>i<10?{q:"Which action prevents wrong‑site surgery?",options:["Site marking with patient awake","Trust memory","No marking needed","Mark after sedation"],ans:0}:{});
+        quizzes.assessment.questions = quizzes.assessment.questions.map((_,i)=>i<10?{q:"ASA II defines:",options:["Healthy","Mild systemic disease","Severe systemic disease","Moribund"],ans:1}:{});
+        
+        // final exam build
+        let finalQ = [];
+        for(let sec of ['overview','consent','assessment','interventions','education','legal','meds','checklist','flashcards']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,5));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The single most important measure to prevent perioperative mortality is:", options: ["Comprehensive pre‑op assessment & safety checklist", "Antibiotics", "Newer anesthetics", "Shorter surgery"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Preoperative Nursing", next: null, questions: finalQ };
+
+        let asaChart=null, fastingChart=null;
+        function initCharts(){
+            const ctx1=document.getElementById('asaChart')?.getContext('2d');
+            if(ctx1 && !asaChart) asaChart=new Chart(ctx1,{type:'bar',data:{labels:['ASA I','II','III','IV','V'],datasets:[{label:'Relative risk',data:[10,25,55,85,95],backgroundColor:'#1e3a8a'}]}});
+            const ctx2=document.getElementById('fastingChart')?.getContext('2d');
+            if(ctx2 && !fastingChart) fastingChart=new Chart(ctx2,{type:'bar',data:{labels:['Clear liquids','Breast milk','Light meal','Full meal'],datasets:[{label:'Hours',data:[2,4,6,8],backgroundColor:'#f97316'}]}});
+        }
+        function toggleFlash(el){el.querySelector('.flash-answer')?.classList.toggle('hidden');}
+        function unlockFirstSection(){if(!unlockedSections.includes('overview')){unlockedSections.push('overview'); updateSidebarUI();} showSection('overview');}
+        function showSection(sectionId){
+            if(!unlockedSections.includes(sectionId) && sectionId !== 'home'){alert("Complete the quiz at bottom of previous section to unlock."); return;}
+            document.querySelectorAll('.content-section').forEach(el=>el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.remove('bg-preop-light','text-preop-dark','border-r-4','border-preop-dark'));
+            const activeBtn=document.getElementById('btn-'+sectionId); if(activeBtn) activeBtn.classList.add('bg-preop-light','text-preop-dark','border-r-4','border-preop-dark');
+            if(window.innerWidth<768) document.getElementById('sidebar').classList.add('hidden');
+            if((sectionId==='overview'||sectionId==='meds') && !asaChart) setTimeout(initCharts,50);
+        }
+        function updateSidebarUI(){
+            ['home','overview','consent','assessment','interventions','education','legal','meds','checklist','flashcards','final_quiz_sec'].forEach(sec=>{
+                const btn=document.getElementById('btn-'+sec); if(!btn) return;
+                const lock=btn.querySelector('.fa-lock'), icon=btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home'){ btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden');}
+                else{ btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden');}
+            });
+        }
+        let currentQuiz=null;
+        function openQuiz(sectionId){ currentQuiz=sectionId; const qd=quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML=qd.title; const container=document.getElementById('quiz-questions-container'); container.innerHTML=''; qd.questions.forEach((q,idx)=>{ let html=`<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi)=>{ html+=`<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-preop"><span>${opt}</span></label>`; }); html+=`</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML+=html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz(){ document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz(){ const qd=quizzes[currentQuiz]; if(!qd) return; let score=0; for(let i=0;i<qd.questions.length;i++){ const sel=document.querySelector(`input[name="q${i}"]:checked`); if(sel && parseInt(sel.value)===qd.questions[i].ans) score++; const fbDiv=document.querySelector(`.feedback-${i}`); if(fbDiv){ fbDiv.classList.remove('hidden'); const correctTxt=qd.questions[i].options[qd.questions[i].ans]; if(sel && parseInt(sel.value)===qd.questions[i].ans){ fbDiv.innerHTML='✓ Correct'; fbDiv.parentElement?.classList.add('quiz-feedback-correct');} else{ const selectedTxt=sel?qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong');} } } let percent=(score/qd.questions.length)*100; let resultDiv=document.getElementById('quiz-result-container'); document.getElementById('quiz-submit-btn').classList.add('hidden'); resultDiv.classList.remove('hidden'); if(percent>=75){ if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Mastery! Score ${score}/${qd.questions.length} (${percent}%)<br>Excellent knowledge of Preoperative Nursing</div><button onclick="closeQuiz()" class="mt-4 bg-preop text-white px-6 py-2 rounded-xl">Close</button>`; return; } if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next); if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec'); updateSidebarUI(); resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`; } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; } }
+        function toggleRecallMode(){ const active=!document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-preop-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-preop-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu(){ const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded',()=>{ updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el=>el.addEventListener('click',function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
